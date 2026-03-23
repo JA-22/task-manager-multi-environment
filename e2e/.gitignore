@@ -1,0 +1,6 @@
+# Environment files
+.env
+.env.*
+
+# Playwright test artifacts
+test-results/

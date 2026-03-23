@@ -1,0 +1,70 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: qa
+      PORT: 3000
+
+    steps:
+      # 1. Checkout
+      - name: Checkout código
+        uses: actions/checkout@v3
+
+      # 2. Setup Node
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # 3. Backend
+      - name: Instalar backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Test backend (Jest + coverage)
+        working-directory: backend
+        run: npm run coverage
+
+      # 4. Frontend
+      - name: Instalar frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      # 5. E2E (Playwright)
+      - name: Instalar dependencias E2E
+        working-directory: e2e
+        run: npm ci
+
+      - name: Instalar browsers
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        working-directory: e2e
+        run: npx playwright test
+
+      # 6. Guardar reportes (PRO)
+      - name: Upload coverage backend
+        uses: actions/upload-artifact@v3
+        with:
+          name: backend-coverage
+          path: backend/coverage
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v3
+        with:
+          name: e2e-report
+          path: e2e/playwright-report
