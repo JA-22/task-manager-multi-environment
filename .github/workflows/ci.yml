@@ -44,6 +44,7 @@ jobs:
         run: npm run build
 
       # 5. E2E (Playwright)
+
       - name: Instalar dependencias E2E
         working-directory: e2e
         run: npm ci
@@ -52,11 +53,19 @@ jobs:
         working-directory: e2e
         run: npx playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      # PR → solo smoke
+      - name: Run E2E smoke tests
+        if: github.event_name == 'pull_request'
+        working-directory: e2e
+        run: npx playwright test --grep @smoke
+
+      # main / develop → todos los tests
+      - name: Run full E2E tests
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
         working-directory: e2e
         run: npx playwright test
 
-      # 6. Artifacts (versiones actualizadas)
+      # 6. Artifacts
       - name: Upload coverage backend
         uses: actions/upload-artifact@v4
         with:
@@ -64,7 +73,9 @@ jobs:
           path: backend/coverage
 
       - name: Upload Playwright report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-report
           path: e2e/playwright-report
+          if-no-files-found: ignore
