@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 
+// smoke test activo
 test('@smoke deberia cargar la app y mostrar el input', async ({ page }) => {
   await page.goto('http://localhost:5173');
   
