@@ -17,6 +17,10 @@ const frontendUrl = process.env.FRONTEND_URL || `http://localhost:${frontendPort
 export default defineConfig({
   testDir: './tests',
 
+  reporter: [
+    ['html', { outputFolder: 'playwright-report', open: 'never' }]
+  ],
+
   use: {
     baseURL: frontendUrl,
     headless: true,
